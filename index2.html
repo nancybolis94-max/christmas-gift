@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Girls' Annual Christmas Gathering — Secret Santa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Great Vibes (Script), Playfair Display, Montserrat & Cairo (for crisp Arabic support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tone.js for gentle festive chime on gift unwrap -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    :root {
+      --burgundy-top: #780807;
+      --burgundy-mid: #560404;
+      --burgundy-dark: #320101;
+      --gold-primary: #f5b82e;
+      --gold-light: #ffe082;
+      --gold-glow: rgba(245, 184, 46, 0.55);
+    }
+
+    body {
+      font-family: 'Montserrat', 'Cairo', sans-serif;
+      background: radial-gradient(circle at 25% 20%, #8a0b0a 0%, #5b0404 48%, #2e0101 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-arabic {
+      font-family: 'Cairo', 'Montserrat', sans-serif;
+    }
+
+    /* Warm Fairy Lights String Effect */
+    .fairy-wire {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .bulb {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff3b0;
+      box-shadow: 0 0 12px 4px #f5b82e, 0 0 24px 8px rgba(245, 184, 46, 0.5);
+      animation: twinkle 2.6s infinite ease-in-out alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Snow Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Glass Card Styling matching Burgundy & Gold theme */
+    .festive-card {
+      background: linear-gradient(145deg, rgba(84, 5, 5, 0.84), rgba(42, 2, 2, 0.92));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .gold-input {
+      background: rgba(28, 1, 1, 0.65);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+      color: #fff;
+      transition: all 0.25s ease;
+    }
+
+    .gold-input:focus {
+      outline: none;
+      border-color: #f5b82e;
+      box-shadow: 0 0 0 3px rgba(245, 184, 46, 0.22);
+      background: rgba(38, 2, 2, 0.85);
+    }
+
+    .gold-input::placeholder {
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    /* Gold CTA Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #f8c644 0%, #e09b16 100%);
+      color: #2b0202;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(245, 184, 46, 0.35);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(245, 184, 46, 0.52);
+      filter: brightness(1.05);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    /* 3D / CSS Striped Red & White Gift Box with Gold Ribbon (Matching Uploaded Graphic) */
+    .gift-stage {
+      perspective: 900px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .gift-wrapper {
+      position: relative;
+      width: 170px;
+      height: 165px;
+      margin: 0 auto;
+      transition: transform 0.35s ease;
+    }
+
+    .gift-stage:not(.opened):hover .gift-wrapper {
+      animation: giftWobble 0.8s ease-in-out infinite;
+    }
+
+    @keyframes giftWobble {
+      0%, 100% { transform: rotate(0deg) scale(1.03); }
+      25% { transform: rotate(-4deg) scale(1.05); }
+      75% { transform: rotate(4deg) scale(1.05); }
+    }
+
+    .gift-box-body {
+      position: absolute;
+      bottom: 0;
+      left: 15px;
+      width: 140px;
+      height: 112px;
+      border-radius: 10px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #c81d25,
+        #c81d25 14px,
+        #ffffff 14px,
+        #ffffff 28px
+      );
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.55), inset 0 -10px 20px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    /* Vertical Gold Ribbon on Body */
+    .gift-box-body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 100%;
+      background: linear-gradient(90deg, #d99311, #ffd966, #d99311);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Horizontal Gold Ribbon on Body */
+    .gift-box-body::after {
+      content: '';
+      position: absolute;
+      top: 46%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 24px;
+      background: linear-gradient(180deg, #d99311, #ffd966, #d99311);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 24px;
+      left: 7px;
+      width: 156px;
+      height: 34px;
+      border-radius: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #d6222a,
+        #d6222a 14px,
+        #ffffff 14px,
+        #ffffff 28px
+      );
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      z-index: 3;
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+    }
+
+    /* Gold Ribbon across Lid */
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 100%;
+      background: linear-gradient(90deg, #d99311, #ffe07d, #d99311);
+    }
+
+    /* Gold Bow Loops */
+    .gift-bow {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 74px;
+      height: 26px;
+      z-index: 4;
+    }
+
+    .gift-bow::before,
+    .gift-bow::after {
+      content: '';
+      position: absolute;
+      width: 34px;
+      height: 24px;
+      border: 6px solid #f5b82e;
+      border-radius: 50% 50% 0 50%;
+      background: rgba(255, 224, 125, 0.35);
+      box-shadow: inset 0 0 6px #b87708;
+    }
+
+    .gift-bow::before {
+      left: 2px;
+      transform: rotate(-18deg);
+    }
+
+    .gift-bow::after {
+      right: 2px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(18deg);
+    }
+
+    /* Opened State Animation */
+    .gift-stage.opened .gift-lid {
+      transform: translateY(-75px) rotate(-22deg) scale(0.92);
+      opacity: 0;
+    }
+
+    .reveal-card-anim {
+      animation: popReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Decorative Photo Frame */
+    .collage-frame {
+      border: 3px solid rgba(245, 184, 46, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 184, 46, 0.18);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-red-950">
+
+  <!-- Falling Snow Particles -->
+  <canvas id="snow-canvas"></canvas>
+  <!-- Confetti Burst Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Warm Golden Fairy Lights Top Decor -->
+  <div class="fairy-wire" id="fairy-lights" aria-hidden="true"></div>
+
+  <!-- Main Container -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 pt-8 pb-16 sm:px-6 lg:px-8">
+
+    <!-- Event Brand Header -->
+    <header class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-semibold tracking-wider uppercase mb-3">
+        <span>✨ Secret Santa Exchange ✨</span>
+      </div>
+
+      <h1 class="leading-none">
+        <span class="block text-3xl sm:text-5xl font-extrabold tracking-tight text-[#f5b82e] drop-shadow-[0_3px_10px_rgba(0,0,0,0.6)]">
+          Girls’ annual
+        </span>
+        <span class="block font-script text-6xl sm:text-8xl text-white -mt-2 sm:-mt-3 drop-shadow-[0_4px_14px_rgba(0,0,0,0.65)]">
+          Christmas Gathering
+        </span>
+      </h1>
+
+      <p class="max-w-lg mx-auto mt-2 text-xs sm:text-sm text-amber-100/85 italic leading-relaxed px-2">
+        “Years pass, schedules get crazy, and this night still stays. Another year wrapped up together”
+      </p>
+
+      <div class="mt-3 inline-flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-bold text-amber-300 bg-black/30 px-4 py-1.5 rounded-full border border-amber-400/25">
+        <span>📅 Sunday, January 3, 2027</span>
+        <span class="text-amber-500">•</span>
+        <span>🕔 5:00 PM</span>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MODE 1: ORGANIZER / ADMIN VIEW (Default when no link data) -->
+    <!-- ========================================================= -->
+    <section id="organizer-view" class="space-y-6">
+
+      <!-- Framed Gathering Photo Banner -->
+      <div class="collage-frame rounded-2xl overflow-hidden bg-[#4a0303] relative group">
+        <img
+          src="c0a66df5-0a7e-4c9f-a054-bd871acd6a8c.jpg"
+          alt="Girls' Annual Christmas Gathering Collage"
+          class="w-full max-h-[340px] object-cover object-center transition-transform duration-700 group-hover:scale-[1.01]"
+          onerror="this.onerror=null; this.src='https://placehold.co/1000x420/5b0404/f5b82e?text=Girls%27+Annual+Christmas+Gathering+2027';"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#2e0101] via-transparent to-transparent opacity-60"></div>
+        <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-amber-100/90">
+          <span class="bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full border border-amber-400/30">
+            🎁 Organizer Control Panel • لوحة تحكم المنظِّمة
+          </span>
+        </div>
+      </div>
+
+      <!-- Pairing Builder Card -->
+      <div class="festive-card rounded-3xl p-5 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-amber-400/20">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-amber-300 flex items-center gap-2">
+              <span>🎅 Choose Who Gifts Whom</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-rose-100/80 mt-1 font-arabic">
+              اكتبي اسم كل بنت وجنبها اسم البنت اللي إنتي مختاراها تجيبلها الهدية، وبعدين ابعتي لكل واحدة اللينك الخاص بيها!
+            </p>
+          </div>
+          <button
+            type="button"
+            id="clear-all-btn"
+            class="self-start sm:self-center text-xs text-amber-200/75 hover:text-amber-300 underline underline-offset-4 px-2 py-1 rounded"
+          >
+            Reset List
+          </button>
+        </div>
+
+        <!-- Optional Event Note / Gift Budget -->
+        <div class="mt-5">
+          <label for="event-note-input" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/90 mb-1.5 font-arabic">
+            Optional Gift Budget or Note (ميزانية الهدية أو ملاحظة اختيارية تظهر للبنات)
+          </label>
+          <input
+            id="event-note-input"
+            type="text"
+            placeholder="e.g. Gift budget: 300 - 400 EGP 🎁 | Don't forget to wrap it!"
+            class="gold-input w-full rounded-xl px-4 py-2.5 text-sm font-arabic"
+          />
+        </div>
+
+        <!-- Pairings List Container -->
+        <div class="mt-6">
+          <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-2 mb-2 text-xs font-bold uppercase tracking-wider text-amber-300/90 font-arabic">
+            <div class="col-span-5">Giver (مين هيجيب الهدية)</div>
+            <div class="col-span-1 text-center">➡️</div>
+            <div class="col-span-5">Recipient (هيجيب لمين)</div>
+            <div class="col-span-1 text-center"></div>
+          </div>
+
+          <div id="pairs-container" class="space-y-3">
+            <!-- Dynamic rows injected here -->
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              id="add-row-btn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-sm font-semibold transition"
+            >
+              <span class="text-lg leading-none">+</span> Add Another Girl
+            </button>
+
+            <button
+              type="button"
+              id="generate-links-btn"
+              class="btn-gold px-6 py-3 rounded-xl text-sm sm:text-base inline-flex items-center gap-2"
+            >
+              <span>✨ Generate Secret Links</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generated Shareable Links Card -->
+      <div id="generated-links-section" class="festive-card rounded-3xl p-5 sm:p-8 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-amber-400/20">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-amber-300 flex items-center gap-2">
+              <span>🔗 Ready-to-Send Secret Links</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-rose-100/80 mt-0.5 font-arabic">
+              ابعتي كل لينك لصاحبته على الواتساب — الاسم مش ظاهر في اللينك ومش هيتكشف غير لما تفتح صندوق الهدية!
+            </p>
+          </div>
+          <span id="links-count-badge" class="self-start sm:self-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+            0 Links Ready
+          </span>
+        </div>
+
+        <div id="generated-links-list" class="mt-5 space-y-3">
+          <!-- Generated link cards injected here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODE 2: RECIPIENT REVEAL VIEW (Opened via Secret Link)     -->
+    <!-- ========================================================= -->
+    <section id="reveal-view" class="hidden space-y-6">
+
+      <!-- Holiday Postcard Image -->
+      <div class="collage-frame rounded-3xl overflow-hidden bg-[#4a0303] relative">
+        <img
+          src="c0a66df5-0a7e-4c9f-a054-bd871acd6a8c.jpg"
+          alt="Girls' Annual Christmas Gathering"
+          class="w-full max-h-[380px] object-cover object-center"
+          onerror="this.onerror=null; this.src='https://placehold.co/1000x450/5b0404/f5b82e?text=Merry+Christmas+%E2%80%A2+Girls%27+Gathering';"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#2c0101] via-transparent to-transparent opacity-70"></div>
+      </div>
+
+      <!-- Interactive Gift Unwrap Box Card -->
+      <div class="festive-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+
+        <!-- Greeting -->
+        <div class="mb-6">
+          <p class="text-amber-300/90 text-xs sm:text-sm font-semibold uppercase tracking-widest mb-1">
+            🎄 Ho Ho Ho! You’ve Been Invited 🎄
+          </p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white font-arabic">
+            Hey <span id="reveal-giver-name" class="text-[#f5b82e]">Friend</span>! ✨
+          </h2>
+          <p id="reveal-subtitle" class="text-sm sm:text-base text-rose-100/85 mt-2 max-w-md mx-auto font-arabic">
+            Your Secret Santa match for our Christmas Gathering is wrapped and waiting inside!
+          </p>
+        </div>
+
+        <!-- 3D CSS Striped Gift Box -->
+        <div id="gift-box-stage" class="gift-stage my-6 py-4" role="button" tabindex="0" aria-label="Tap to unwrap your Secret Santa gift">
+          <div class="gift-wrapper">
+            <div class="gift-lid">
+              <div class="gift-bow"></div>
+            </div>
+            <div class="gift-box-body"></div>
+          </div>
+          <p id="tap-hint-text" class="mt-4 text-xs text-amber-200/80 animate-pulse font-medium">
+            ✨ Tap the gift box to open ✨
+          </p>
+        </div>
+
+        <!-- Unwrap CTA Button (Hidden after opening) -->
+        <div id="unwrap-btn-wrapper" class="mt-2">
+          <button
+            type="button"
+            id="unwrap-btn"
+            class="btn-gold px-8 py-4 rounded-2xl text-base sm:text-lg inline-flex items-center gap-2.5 shadow-xl"
+          >
+            <span>🎁 Tap to Unwrap Your Secret Santa!</span>
+          </button>
+        </div>
+
+        <!-- Revealed Match Result (Shown after opening) -->
+        <div id="revealed-result" class="hidden mt-4 pt-6 border-t border-amber-400/25 reveal-card-anim">
+          <p class="text-xs sm:text-sm uppercase tracking-widest text-amber-300 font-bold mb-2 font-arabic">
+            🎉 You are getting a Christmas gift for...
+          </p>
+
+          <div class="inline-block px-8 py-5 rounded-2xl bg-gradient-to-br from-amber-400/20 via-red-900/50 to-amber-500/20 border-2 border-amber-400 shadow-[0_0_35px_rgba(245,184,46,0.35)] my-2">
+            <span id="reveal-recipient-name" class="block text-3xl sm:text-5xl font-extrabold text-[#f5b82e] drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)] font-arabic">
+              Recipient Name
+            </span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-rose-100/80 mt-3 font-arabic">
+            🤫 Shhh! Keep it a secret until we meet on <strong class="text-amber-200">Sunday, January 3, 2027 at 5:00 PM</strong>!
+          </p>
+
+          <!-- Optional Organizer Budget / Note Box -->
+          <div id="reveal-note-box" class="hidden mt-5 max-w-md mx-auto rounded-2xl bg-black/35 border border-amber-400/30 px-4 py-3 text-xs sm:text-sm text-amber-100 font-arabic">
+            <span class="font-bold text-amber-300">📌 Note: </span>
+            <span id="reveal-note-text"></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Subtle Return to Builder Link -->
+      <div class="text-center pt-2">
+        <button
+          type="button"
+          id="back-to-builder-btn"
+          class="text-xs text-amber-200/60 hover:text-amber-300 underline underline-offset-4 transition"
+        >
+          Create Your Own Secret Santa Links
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Non-Blocking Toast Notification -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-amber-400 text-red-950 font-bold text-xs sm:text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4">
+    Copied to clipboard!
+  </div>
+
+  <script>
+    /**
+     * UTF-8 Safe Base64 Encoding & Decoding
+     * Supports Arabic, English, and Emojis cleanly in URL hashes so names aren't plain text in the link.
+     */
+    function encodePayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        binary += String.fromCharCode(utf8Bytes[i]);
+      }
+      // Make URL-safe Base64
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(encodedStr) {
+      try {
+        let base64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) {
+          base64 += '=';
+        }
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        console.error('Invalid gift link payload:', e);
+        return null;
+      }
+    }
+
+    /**
+     * Toast Feedback Helper (replaces alert())
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-msg');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+
+    /**
+     * Clipboard Copy Helper using document.execCommand('copy') for universal iframe/mobile compatibility
+     */
+    function copyTextToClipboard(text, successMsg = 'Link copied! Ready to paste on WhatsApp 🎄') {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Could not copy automatically — please select and copy the link.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    /**
+     * State & LocalStorage Persistence for Organizer Convenience
+     */
+    const STORAGE_KEY = 'girls_christmas_gathering_2027_pairs';
+
+    function saveDraftToStorage() {
+      const note = document.getElementById('event-note-input').value;
+      const rows = getRowsFromDOM();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ note, rows }));
+      } catch (e) {}
+    }
+
+    function loadDraftFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /**
+     * Organizer Builder DOM Management
+     */
+    const pairsContainer = document.getElementById('pairs-container');
+
+    function createPairRow(giverVal = '', recipientVal = '', index = 1) {
+      const row = document.createElement('div');
+      row.className = 'pair-row grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-black/25 p-3 sm:p-2.5 rounded-2xl border border-amber-400/20';
+
+      row.innerHTML = `
+        <div class="sm:col-span-5">
+          <label class="block sm:hidden text-[11px] font-bold text-amber-300 mb-1 font-arabic">Giver (مين هيجيب الهدية)</label>
+          <input
+            type="text"
+            class="giver-input gold-input w-full rounded-xl px-3.5 py-2.5 text-sm font-arabic"
+            placeholder="e.g. Sarah / سارة"
+            value="${escapeHtml(giverVal)}"
+          />
+        </div>
+        <div class="hidden sm:flex sm:col-span-1 justify-center text-amber-400 font-bold text-base">
+          🎁➜
+        </div>
+        <div class="sm:col-span-5">
+          <label class="block sm:hidden text-[11px] font-bold text-amber-300 mb-1 font-arabic">Recipient (هيجيب لمين)</label>
+          <input
+            type="text"
+            class="recipient-input gold-input w-full rounded-xl px-3.5 py-2.5 text-sm font-arabic"
+            placeholder="e.g. Mariam / مريم"
+            value="${escapeHtml(recipientVal)}"
+          />
+        </div>
+        <div class="sm:col-span-1 flex justify-end sm:justify-center">
+          <button
+            type="button"
+            class="remove-row-btn w-9 h-9 rounded-xl bg-red-950/70 hover:bg-red-800/80 border border-amber-400/20 text-amber-200/80 hover:text-white flex items-center justify-center transition"
+            title="Remove row"
+            aria-label="Remove row"
+          >
+            ✕
+          </button>
+        </div>
+      `;
+
+      // Attach listeners
+      row.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', saveDraftToStorage);
+      });
+
+      row.querySelector('.remove-row-btn').addEventListener('click', () => {
+        if (pairsContainer.children.length > 1) {
+          row.remove();
+          saveDraftToStorage();
+        } else {
+          row.querySelector('.giver-input').value = '';
+          row.querySelector('.recipient-input').value = '';
+          saveDraftToStorage();
+        }
+      });
+
+      pairsContainer.appendChild(row);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getRowsFromDOM() {
+      const rows = [];
+      document.querySelectorAll('.pair-row').forEach(row => {
+        const giver = row.querySelector('.giver-input').value.trim();
+        const recipient = row.querySelector('.recipient-input').value.trim();
+        rows.push({ giver, recipient });
+      });
+      return rows;
+    }
+
+    function buildShareUrl(giver, recipient, note) {
+      const payload = encodePayload({ g: giver, r: recipient, n: note || '' });
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      return `${baseUrl}#gift=${payload}`;
+    }
+
+    function generateLinks() {
+      const allRows = getRowsFromDOM();
+      const validPairs = allRows.filter(p => p.giver.length > 0 && p.recipient.length > 0);
+      const note = document.getElementById('event-note-input').value.trim();
+
+      if (validPairs.length === 0) {
+        showToast('Please enter at least one Giver and Recipient name first! 🎄');
+        return;
+      }
+
+      saveDraftToStorage();
+
+      const linksSection = document.getElementById('generated-links-section');
+      const linksList = document.getElementById('generated-links-list');
+      const countBadge = document.getElementById('links-count-badge');
+
+      linksList.innerHTML = '';
+      countBadge.textContent = `${validPairs.length} ${validPairs.length === 1 ? 'Link' : 'Links'} Ready`;
+
+      validPairs.forEach(pair => {
+        const secretUrl = buildShareUrl(pair.giver, pair.recipient, note);
+        const whatsappText = encodeURIComponent(
+          `🎄✨ Girls' Annual Christmas Gathering ✨🎄\nHey ${pair.giver}! Tap your secret link below to unwrap who you're getting a Christmas gift for:\n${secretUrl}`
+        );
+        const whatsappUrl = `https://wa.me/?text=${whatsappText}`;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-black/35 border border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🎁</span>
+              <span class="font-bold text-white text-base truncate font-arabic">${escapeHtml(pair.giver)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-400/25">
+                Secret Match Hidden
+              </span>
+            </div>
+            <p class="text-[11px] text-amber-100/55 truncate mt-1 select-all">${escapeHtml(secretUrl)}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              class="copy-link-btn px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-red-950 font-bold text-xs transition flex items-center gap-1.5"
+            >
+              <span>📋</span> <span class="btn-label">Copy Link</span>
+            </button>
+
+            <a
+              href="${whatsappUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition flex items-center gap-1.5"
+            >
+              <span>💬</span> <span>WhatsApp</span>
+            </a>
+
+            <button
+              type="button"
+              class="preview-link-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/30 text-amber-100 font-semibold text-xs transition flex items-center gap-1"
+            >
+              <span>👁️</span> <span>Preview</span>
+            </button>
+          </div>
+        `;
+
+        // Copy Button Event
+        const copyBtn = card.querySelector('.copy-link-btn');
+        const btnLabel = copyBtn.querySelector('.btn-label');
+        copyBtn.addEventListener('click', () => {
+          copyTextToClipboard(secretUrl, `Copied link for ${pair.giver}! 🎁`);
+          btnLabel.textContent = 'Copied!';
+          setTimeout(() => {
+            btnLabel.textContent = 'Copy Link';
+          }, 2000);
+        });
+
+        // Preview Button Event (switches smoothly to reveal mode without losing state)
+        card.querySelector('.preview-link-btn').addEventListener('click', () => {
+          window.location.hash = `gift=${encodePayload({ g: pair.giver, r: pair.recipient, n: note })}`;
+        });
+
+        linksList.appendChild(card);
+      });
+
+      linksSection.classList.remove('hidden');
+      linksSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /**
+     * Recipient Reveal Mode Logic
+     */
+    let isGiftOpened = false;
+
+    function openRevealMode(data) {
+      document.getElementById('organizer-view').classList.add('hidden');
+      const revealView = document.getElementById('reveal-view');
+      revealView.classList.remove('hidden');
+
+      // Reset gift state every time a link is loaded
+      isGiftOpened = false;
+      const giftStage = document.getElementById('gift-box-stage');
+      const unwrapWrapper = document.getElementById('unwrap-btn-wrapper');
+      const revealedResult = document.getElementById('revealed-result');
+      const tapHint = document.getElementById('tap-hint-text');
+
+      giftStage.classList.remove('opened');
+      unwrapWrapper.classList.remove('hidden');
+      revealedResult.classList.add('hidden');
+      tapHint.classList.remove('hidden');
+
+      // Populate text
+      document.getElementById('reveal-giver-name').textContent = data.g || 'Beautiful';
+      document.getElementById('reveal-recipient-name').textContent = data.r || 'Secret Friend';
+
+      const noteBox = document.getElementById('reveal-note-box');
+      const noteText = document.getElementById('reveal-note-text');
+      if (data.n && data.n.trim().length > 0) {
+        noteText.textContent = data.n.trim();
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+    }
+
+    function triggerUnwrap() {
+      if (isGiftOpened) return;
+      isGiftOpened = true;
+
+      const giftStage = document.getElementById('gift-box-stage');
+      const unwrapWrapper = document.getElementById('unwrap-btn-wrapper');
+      const revealedResult = document.getElementById('revealed-result');
+      const tapHint = document.getElementById('tap-hint-text');
+
+      giftStage.classList.add('opened');
+      unwrapWrapper.classList.add('hidden');
+      tapHint.classList.add('hidden');
+
+      // Play gentle festive chime via Tone.js
+      playFestiveChime();
+
+      // Launch gold & crimson confetti burst
+      launchConfettiBurst();
+
+      setTimeout(() => {
+        revealedResult.classList.remove('hidden');
+      }, 280);
+    }
+
+    function playFestiveChime() {
+      try {
+        if (typeof Tone !== 'undefined') {
+          Tone.start();
+          const synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.02, decay: 0.3, sustain: 0.1, release: 1.2 }
+          }).toDestination();
+          synth.volume.value = -8;
+          const now = Tone.now();
+          synth.triggerAttackRelease('C5', '8n', now);
+          synth.triggerAttackRelease('E5', '8n', now + 0.12);
+          synth.triggerAttackRelease('G5', '8n', now + 0.24);
+          synth.triggerAttackRelease('C6', '2n', now + 0.36);
+        }
+      } catch (e) {
+        // Audio is optional; fail silently if blocked
+      }
+    }
+
+    /**
+     * Route Handler: Switches between Organizer Mode and Recipient Reveal Mode
+     */
+    function checkRoute() {
+      const hash = window.location.hash || '';
+      const searchParams = new URLSearchParams(window.location.search);
+
+      let encodedPayload = null;
+      if (hash.startsWith('#gift=')) {
+        encodedPayload = hash.replace('#gift=', '').trim();
+      } else if (searchParams.has('gift')) {
+        encodedPayload = searchParams.get('gift').trim();
+      }
+
+      if (encodedPayload) {
+        const decoded = decodePayload(encodedPayload);
+        if (decoded && decoded.r) {
+          openRevealMode(decoded);
+          return;
+        }
+      }
+
+      // Otherwise show Organizer Builder Mode
+      document.getElementById('reveal-view').classList.add('hidden');
+      document.getElementById('organizer-view').classList.remove('hidden');
+    }
+
+    /**
+     * Ambient Snowfall & Confetti Particle Engines
+     */
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.6 + 1,
+        speedY: Math.random() * 0.9 + 0.35,
+        speedX: (Math.random() - 0.5) * 0.4,
+        opacity: Math.random() * 0.65 + 0.25
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fill();
+
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > height) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width) f.x = 0;
+          if (f.x < 0) f.x = width;
+        }
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+
+    function launchConfettiBurst() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      const width = (canvas.width = window.innerWidth);
+      const height = (canvas.height = window.innerHeight);
+
+      const colors = ['#f5b82e', '#ffe082', '#ffffff', '#e63946', '#2a9d8f'];
+      const particles = Array.from({ length: 110 }, () => ({
+        x: width / 2,
+        y: height * 0.48,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -13 - 3,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12,
+        alpha: 1
+      }));
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, width, height);
+        let active = false;
+        for (const p of particles) {
+          if (p.alpha <= 0) continue;
+          active = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravity
+          p.rot += p.vRot;
+          p.alpha -= 0.012;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (active) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, width, height);
+        }
+      }
+      animateConfetti();
+    }
+
+    function initFairyLights() {
+      const container = document.getElementById('fairy-lights');
+      const count = 16;
+      for (let i = 0; i < count; i++) {
+        const bulb = document.createElement('div');
+        bulb.className = 'bulb';
+        const pct = (i / (count - 1)) * 96 + 2;
+        const arcY = Math.sin((i / (count - 1)) * Math.PI) * 28 + 10;
+        bulb.style.left = `${pct}%`;
+        bulb.style.top = `${arcY}px`;
+        bulb.style.animationDelay = `${(i % 5) * 0.45}s`;
+        container.appendChild(bulb);
+      }
+    }
+
+    /**
+     * App Initialization on Window Load
+     */
+    window.onload = function () {
+      initSnowCanvas();
+      initFairyLights();
+
+      // Restore saved draft or populate 3 clean rows
+      const saved = loadDraftFromStorage();
+      if (saved && Array.isArray(saved.rows) && saved.rows.length > 0) {
+        document.getElementById('event-note-input').value = saved.note || '';
+        saved.rows.forEach((r, idx) => createPairRow(r.giver, r.recipient, idx + 1));
+      } else {
+        createPairRow('', '', 1);
+        createPairRow('', '', 2);
+        createPairRow('', '', 3);
+      }
+
+      document.getElementById('event-note-input').addEventListener('input', saveDraftToStorage);
+
+      // Organizer Buttons
+      document.getElementById('add-row-btn').addEventListener('click', () => {
+        createPairRow('', '', pairsContainer.children.length + 1);
+      });
+
+      document.getElementById('generate-links-btn').addEventListener('click', generateLinks);
+
+      document.getElementById('clear-all-btn').addEventListener('click', () => {
+        pairsContainer.innerHTML = '';
+        document.getElementById('event-note-input').value = '';
+        document.getElementById('generated-links-section').classList.add('hidden');
+        localStorage.removeItem(STORAGE_KEY);
+        createPairRow('', '', 1);
+        createPairRow('', '', 2);
+        createPairRow('', '', 3);
+        showToast('List cleared ✨');
+      });
+
+      // Reveal Mode Interactions
+      document.getElementById('unwrap-btn').addEventListener('click', triggerUnwrap);
+      document.getElementById('gift-box-stage').addEventListener('click', triggerUnwrap);
+      document.getElementById('gift-box-stage').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerUnwrap();
+        }
+      });
+
+      document.getElementById('back-to-builder-btn').addEventListener('click', () => {
+        history.pushState('', document.title, window.location.pathname + window.location.search);
+        checkRoute();
+      });
+
+      // Handle hash changes (e.g., Preview button & Back button)
+      window.addEventListener('hashchange', checkRoute);
+      checkRoute();
+    };
+  </script>
+</body>
+</html>
